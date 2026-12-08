@@ -46,18 +46,18 @@ jobs:
       - name: Instalar dependencias
         if: env.DESCARGAR == 'true'
         run: pip install requests beautifulsoup4
-      - name: Obtener ofertas nativas por país
+      - name: Obtener ofertas nativas de Ucrania
         if: env.DESCARGAR == 'true'
         id: generar
         continue-on-error: true
         run: python scripts/actualizar_ofertas.py
-      - name: Guardar países completados
+      - name: Guardar datos actualizados
         if: env.DESCARGAR == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/*.json
-          git diff --cached --quiet || git commit -m "Actualizar ofertas Steam por país"
+          git diff --cached --quiet || git commit -m "Actualizar ofertas Steam Ucrania"
           git push
       - name: Preparar solo archivos públicos
         run: |

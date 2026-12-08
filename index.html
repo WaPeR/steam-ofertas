@@ -3,25 +3,35 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ofertas Steam Ucrania</title>
+<meta name="description" content="Ofertas diarias de Steam en Ucrania con descuento, precios en UAH y equivalente orientativo en EUR.">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <style>[hidden]{display:none!important}#mas{display:block;margin:1.5rem auto;padding:.8rem 2rem;cursor:pointer}.equivalente-eur{font-size:.9em}</style>
 </head>
 <body>
-<header><h1>Ofertas Steam Ucrania</h1><p id="fecha"></p></header>
+<header>
+<img class="banner" src="assets/banner.svg" alt="" aria-hidden="true">
+<div class="cabecera-texto"><h1>Ofertas Steam Ucrania</h1><p id="fecha"></p></div>
+</header>
 <main>
 <section class="filtros">
 <input id="busqueda" type="search" placeholder="Buscar juego..." aria-label="Buscar juego">
-<select id="region" aria-label="Región"><option value="ua">Ucrania (UAH)</option></select>
-<select id="tipo" aria-label="Tipo de producto"><option value="">Todos los tipos disponibles</option><option value="game">Juegos</option></select>
+<select id="descuento" aria-label="Descuento mínimo">
+<option value="50">Descuento mínimo: 50 %</option>
+<option value="60">Descuento mínimo: 60 %</option>
+<option value="70">Descuento mínimo: 70 %</option>
+<option value="80">Descuento mínimo: 80 %</option>
+<option value="90">Descuento mínimo: 90 %</option>
+</select>
 <select id="orden" aria-label="Ordenar"><option value="descuento">Mayor descuento</option><option value="precio">Precio más bajo</option><option value="nombre">Nombre A-Z</option></select>
-<span>Descuento mínimo: 50 %</span>
 </section>
-<p id="aviso" class="aviso">Precios nativos de Steam Ucrania. Solo juegos con descuento de al menos el 50 %.</p>
+<p id="aviso" class="aviso">Precios nativos de Steam Ucrania en UAH. Solo juegos con descuento.</p>
 <p id="contador" role="status"></p>
 <section id="resultados" class="grid"></section>
 <p id="vacio" hidden>No hay ofertas que coincidan.</p>
 <button id="mas" type="button" hidden>Ver más</button>
 </main>
 <footer><p>Fuente de precios: Steam Store. Conversión EUR orientativa: Banco Nacional de Ucrania.</p><p id="cambio"></p></footer>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=2"></script>
 </body></html>

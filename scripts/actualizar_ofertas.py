@@ -1,4 +1,8 @@
-"""Ofertas nativas de Steam Ucrania. No usa ITAD ni convierte precios."""
+"""Ofertas nativas de Steam Ucrania. No usa ITAD ni convierte precios.
+
+Cada oferta se guarda como [id, nombre, precio_final, precio_original, descuento]
+para que el JSON publicado sea lo más pequeño posible.
+"""
 import json
 import re
 import sys
@@ -19,6 +23,9 @@ def dinero(texto):
     if not re.fullmatch(r'\d+(?:\.\d{1,2})?', limpio):
         raise ValueError('Formato monetario no reconocido: ' + texto)
     return Decimal(limpio)
+
+def numero(valor):
+    return int(valor) if valor == valor.to_integral_value() else float(valor)
 
 def obtener(s, pais, inicio):
     params = {'cc': pais, 'l': 'english', 'specials': 1, 'category1': 998, 'start': inicio, 'count': 100, 'infinite': 1, 'filter': 'all'}
@@ -81,7 +88,7 @@ def generar(s, pais, nombre, moneda):
                 raise ValueError('Importes incoherentes')
             if abs((anterior - p) / anterior * 100 - descuento) > 2:
                 raise ValueError('Precio y descuento no coinciden')
-            ofertas[ids] = {'id': ids, 'nombre': titulo.get_text(strip=True), 'tipo': 'game', 'url': f'https://store.steampowered.com/app/{ids}/?cc={pais}', 'url_steam': f'https://store.steampowered.com/app/{ids}/?cc={pais}', 'imagen': f'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{ids}/header.jpg', 'tienda': 'Steam', 'divisa': moneda, 'precio_final': float(p), 'precio_original': float(anterior), 'descuento': descuento}
+            ofertas[ids] = [ids, titulo.get_text(strip=True), numero(p), numero(anterior), descuento]
         inicio += len(filas)
         print(f'{pais}: {inicio}/{total} resultados examinados; {len(ofertas)} ofertas >=50%', flush=True)
         if inicio >= total:
@@ -90,7 +97,7 @@ def generar(s, pais, nombre, moneda):
             raise ValueError('Límite de seguridad; no se publicará un listado parcial')
     if not ofertas:
         raise ValueError('No hay ofertas válidas; se conservan los datos anteriores')
-    return {'actualizado': datetime.now(timezone.utc).isoformat(), 'fuente': 'Steam Store', 'pais': pais.upper(), 'nombre_region': nombre, 'divisa': moneda, 'tienda': 'Steam', 'hay_mas': False, 'descuento_minimo': 50, 'ofertas': sorted(ofertas.values(), key=lambda o: (-o['descuento'], o['nombre'].casefold()))}
+    return {'actualizado': datetime.now(timezone.utc).isoformat(), 'fuente': 'Steam Store', 'pais': pais.upper(), 'nombre_region': nombre, 'divisa': moneda, 'tienda': 'Steam', 'hay_mas': False, 'descuento_minimo': 50, 'ofertas': sorted(ofertas.values(), key=lambda o: (-o[4], o[1].casefold()))}
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
@@ -102,7 +109,7 @@ def main():
                 datos = generar(s, pais, nombre, moneda)
                 destino = DATA / f'ofertas-{pais}.json'
                 temporal = destino.with_suffix('.json.tmp')
-                temporal.write_text(json.dumps(datos, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
+                temporal.write_text(json.dumps(datos, ensure_ascii=False, separators=(',', ':'), allow_nan=False), encoding='utf-8')
                 temporal.replace(destino)
                 print(f'Guardado {pais}: {len(datos["ofertas"])} ofertas', flush=True)
             except Exception as e:

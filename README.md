@@ -1,49 +1,52 @@
-# Ofertas diarias de Steam
+# Ofertas de Steam Ucrania
 
-Web personal para consultar ofertas de la tienda oficial de Steam por región.
+Web personal para consultar las ofertas de la tienda oficial de Steam en Ucrania. Es una página estática (HTML, CSS y JavaScript) publicada en GitHub Pages y actualizada automáticamente cada día.
 
-## Regiones y divisas
+## Región y divisa
 
-- España: EUR
-- Ucrania: UAH
-- Turquía: TRY
-- Estados Unidos: USD
+- Región única: Ucrania.
+- Precios nativos en grivnas ucranianas (UAH); no se convierten desde otra divisa.
+- El equivalente en EUR es orientativo y usa el tipo de cambio oficial del Banco Nacional de Ucrania. No incluye comisiones.
 
-Los precios no se convierten desde dólares: el script consulta IsThereAnyDeal para cada país y guarda el precio en la divisa correspondiente a esa región.
+## Cómo funciona
 
-## Fuente de datos
+1. `scripts/actualizar_ofertas.py` consulta la búsqueda de ofertas de Steam (`store.steampowered.com/search`) para Ucrania con `cc=ua`.
+2. Conserva únicamente juegos con un descuento de al menos el 50 % y guarda `data/ofertas-ua.json`.
+3. Cada día, GitHub Actions ejecuta el script, hace commit de los datos y publica `index.html`, `assets/` y `data/ofertas-ua.json` en GitHub Pages.
 
-El proyecto usa la API de [IsThereAnyDeal](https://isthereanydeal.com/).
+En la web puedes buscar por nombre, elegir el descuento mínimo (50, 60, 70, 80 o 90 %) y ordenar por mayor descuento, precio o nombre.
 
-- Filtra las ofertas para conservar únicamente la tienda Steam.
-- Consulta España, Ucrania, Turquía y Estados Unidos.
-- Genera un archivo JSON por región.
-- Usa la API key mediante la variable de entorno `ITAD_API_KEY`.
+## Estructura
 
-## Configurar la API key
+| Archivo | Descripción |
+| --- | --- |
+| `index.html` | Página única con los filtros y la rejilla de ofertas |
+| `assets/app.js` | Carga y valida el JSON, filtra, ordena, pagina y convierte a EUR |
+| `assets/style.css` | Estilos (tema oscuro) |
+| `assets/banner.svg` | Cabecera decorativa (etiquetas de precio) |
+| `assets/favicon.svg` | Icono de la pestaña |
+| `scripts/actualizar_ofertas.py` | Scraper de Steam y generación del JSON |
+| `scripts/probar_steam_uah.py` | Diagnóstico de precios UAH para unos AppIDs concretos |
+| `.github/workflows/actualizar-ofertas.yml` | Actualización diaria y despliegue en GitHub Pages |
+| `data/ofertas-ua.json` | Datos publicados |
 
-1. Crea una cuenta en IsThereAnyDeal.
-2. Registra una aplicación y genera una API key.
-3. En GitHub, abre **Settings > Secrets and variables > Actions**.
-4. Crea un secreto llamado `ITAD_API_KEY` y pega ahí tu clave.
+## Formato de los datos
 
-Para probarlo localmente:
+`data/ofertas-ua.json` se publica minificado. Cada oferta es un array de cinco posiciones para que el archivo sea lo más pequeño posible:
 
-```bash
-export ITAD_API_KEY="tu_api_key"
-python scripts/actualizar_ofertas.py
-python -m http.server 8000
-```
+| Posición | Contenido |
+| --- | --- |
+| 0 | AppID de Steam |
+| 1 | Nombre del juego |
+| 2 | Precio final en UAH |
+| 3 | Precio original en UAH |
+| 4 | Descuento en porcentaje |
 
-En Windows PowerShell:
+La URL de la ficha, la imagen de cabecera y los campos constantes (`tienda`, `divisa`, `tipo`) se reconstruyen en `assets/app.js`, así que no ocupan espacio en el JSON.
 
-```powershell
-$env:ITAD_API_KEY = "tu_api_key"
-python scripts/actualizar_ofertas.py
-python -m http.server 8000
-```
+## Ejecutar en local
 
-## Ejecutar la web
+No hace falta ninguna API key ni instalar dependencias para ver la web:
 
 ```bash
 python -m http.server 8000
@@ -51,6 +54,17 @@ python -m http.server 8000
 
 Abre `http://localhost:8000`.
 
+## Actualizar los datos manualmente
+
+El script necesita Python 3 y las dependencias `requests` y `beautifulsoup4`:
+
+```bash
+pip install requests beautifulsoup4
+python scripts/actualizar_ofertas.py
+```
+
+Tarda unos minutos porque espera 7 segundos entre páginas para no saturar Steam. Si algo falla, conserva el JSON anterior.
+
 ## Actualización automática
 
-El workflow de GitHub Actions se ejecuta cada día a las 07:00 UTC, consulta las cuatro regiones y publica la web en GitHub Pages.
+El workflow `.github/workflows/actualizar-ofertas.yml` se ejecuta todos los días a las 19:00 UTC (GitHub puede retrasarlo) y también puede lanzarse a mano desde la pestaña Actions. Además se ejecuta al hacer push a `main` cuando cambian el script, la web o el propio workflow.
